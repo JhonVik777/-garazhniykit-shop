@@ -612,9 +612,9 @@
             return;
         }
 
-        grid.innerHTML = filtered.map(p => {
+               grid.innerHTML = filtered.map(p => {
             const imgs = parseImages(p.image);
-            const inCart = cart[p.id] ? cart[p.id].qty : 0;
+            const inCart = Object.keys(cart).filter(k => k === String(p.id) || k.startsWith(p.id + '_')).reduce((sum, k) => sum + cart[k].qty, 0);
             const studioLabel = (p.studio && p.studio !== 'NoName') ? p.studio : (p.universe || 'Коллекционное');
             return `
                 <div class="card">
@@ -630,11 +630,8 @@
                         </div>
                         <div>
                             <div class="card-price">${formatPrice(p.price)}</div>
-                            <button class="btn-add ${inCart ? 'in-cart' : ''}"                             <button class="btn-add ${inCart ? 'in-cart' : ''}" onclick="${parseVariants(p.variants).length ? `openProduct('${p.id}')` : `addToCart('${p.id}')`}">
+                            <button class="btn-add ${inCart ? 'in-cart' : ''}" onclick="${parseVariants(p.variants).length ? `openProduct('${p.id}')` : `addToCart('${p.id}')`}">
                                 ${inCart ? `✓ В корзине (${inCart})` : (parseVariants(p.variants).length ? 'Выбрать вариант' : '+ В корзину')}
-                            </button>
->
-                                ${inCart ? `✓ В корзине (${inCart})` : '+ В корзину'}
                             </button>
                         </div>
                     </div>
@@ -643,7 +640,7 @@
         }).join('');
     }
 
-       function openProduct(id, selectedVarIdx = 0) {
+    function openProduct(id, selectedVarIdx = 0) {
         const p = allProducts.find(item => String(item.id) === String(id));
         if (!p) return;
         const is18Plus = (p.collection || '').toLowerCase().includes('18+');
@@ -702,50 +699,6 @@
         document.getElementById('productModal').classList.add('open');
     }
 
-        const imgs = parseImages(p.image);
-        const inCart = Object.keys(cart).filter(k => k === String(p.id) || k.startsWith(p.id + '_')).reduce((sum, k) => sum + cart[k].qty, 0);
-
-
-        document.getElementById('modalBody').innerHTML = `
-            <div class="gallery">
-                ${imgs.map(src => `<img src="${src}" onerror="this.src='${FALLBACK_IMG}'">`).join('')}
-            </div>
-            ${imgs.length > 1 ? `<div style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:-8px; margin-bottom:10px;">← Листайте фото (${imgs.length} шт.) →</div>` : ''}
-            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Артикул: ${p.sku || '—'}</div>
-            <h2 style="font-size: 18px; line-height: 1.3; margin-bottom: 8px;">${p.title}</h2>
-            <div style="font-size: 22px; font-weight: 800; color: var(--neon-blue); margin-bottom: 6px;">${formatPrice(p.price)}</div>
-            ${Number(p.deposit) > 0 ? `<div style="font-size: 13px; color: var(--warning); margin-bottom: 8px;">💳 Депозит: ${formatPrice(p.deposit)} (оплата частями)</div>` : ''}
-            <div class="meta-tags">
-                <span class="meta-tag">${p.status}</span>
-                ${p.edition ? `<span class="meta-tag">${p.edition}</span>` : ''}
-                ${p.studio && p.studio !== 'NoName' ? `<span class="meta-tag">Студия: ${p.studio}</span>` : ''}
-                ${p.universe ? `<span class="meta-tag">${p.universe}</span>` : ''}
-                ${p.scale ? `<span class="meta-tag">Размер: ${p.scale}</span>` : ''}
-                ${p.stock ? `<span class="meta-tag">Остаток: ${p.stock} шт.</span>` : ''}
-            </div>
-            <div class="modal-desc">${p.description || ''}</div>
-            <button class="btn-order" style="width:100%;" onclick="addToCart('${p.id}'); openProduct('${p.id}');">
-                ${inCart ? `✓ В корзине (${inCart} шт.) — Добавить ещё` : '🛒 Добавить в корзину'}
-            </button>
-           <button class="btn-order secondary" style="width:100%; margin-top:8px;" onclick="shareProduct('${p.id}')">
-    🔗 Скопировать ссылку на товар
-</button>
- 
-        `;
-        document.getElementById('productModal').classList.add('open');
-    }
-function shareProduct(id) {
- const shareUrl = 'https://t.' + 'me/garazhniykit_bot/shop?startapp=' + id;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-            if (tg && tg.showAlert) tg.showAlert('Ссылка на товар скопирована:\n' + shareUrl);
-            else alert('Ссылка скопирована: ' + shareUrl);
-        });
-    } else {
-        prompt('Скопируйте ссылку на товар:', shareUrl);
-    }
-}
-
         function addToCart(id, varIdx = 0) {
         const p = allProducts.find(item => String(item.id) === String(id));
         if (!p) return;
@@ -798,36 +751,18 @@ function shareProduct(id) {
         }
     }
 
-    function openCart() {
+        function openCart() {
         renderCartModal();
         document.getElementById('cartModal').classList.add('open');
     }
 
-        function addToCart(id, varIdx = 0) {
-        const p = allProducts.find(item => String(item.id) === String(id));
-        if (!p) return;
-        const variants = parseVariants(p.variants);
-        const activeVar = variants.length ? (variants[varIdx] || variants[0]) : null;
-        const cartKey = activeVar ? `${id}_${varIdx}` : String(id);
-
-        if (!cart[cartKey]) {
-            cart[cartKey] = {
-                key: cartKey,
-                product: {
-                    ...p,
-                    title: activeVar ? `${p.title} [${activeVar.name}]` : p.title,
-                    price: activeVar ? activeVar.price : p.price
-                },
-                qty: 1
-            };
-        } else {
-            cart[cartKey].qty += 1;
+    function renderCartModal() {
+        const list = document.getElementById('cartItemsList');
+        const entries = Object.values(cart);
+        if (!entries.length) {
+            closeModal('cartModal');
+            return;
         }
-        if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-        updateCartUI();
-        renderProducts();
-    }
-
         let total = 0;
         list.innerHTML = entries.map(entry => {
             const p = entry.product;
@@ -842,9 +777,8 @@ function shareProduct(id) {
                     </div>
                     <div class="qty-controls">
                         <button class="qty-btn" onclick="changeQty('${entry.key}', -1)">−</button>
-<span style="font-weight: 700; font-size: 14px;">${entry.qty}</span>
-<button class="qty-btn" onclick="changeQty('${entry.key}', 1)">+</button>
-
+                        <span style="font-weight: 700; font-size: 14px;">${entry.qty}</span>
+                        <button class="qty-btn" onclick="changeQty('${entry.key}', 1)">+</button>
                     </div>
                 </div>
             `;
@@ -852,6 +786,17 @@ function shareProduct(id) {
         document.getElementById('modalCartTotal').innerText = total.toLocaleString('ru-RU') + ' ₽';
     }
 
+    function shareProduct(id) {
+        const shareUrl = 'https://t.' + 'me/garazhniykit_bot/shop?startapp=' + id;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                if (tg && tg.showAlert) tg.showAlert('Ссылка на товар скопирована:\n' + shareUrl);
+                else alert('Ссылка скопирована: ' + shareUrl);
+            });
+        } else {
+            prompt('Скопируйте ссылку на товар:', shareUrl);
+        }
+    }
     function checkout(managerUsername) {
         const entries = Object.values(cart);
         if (!entries.length) return;
