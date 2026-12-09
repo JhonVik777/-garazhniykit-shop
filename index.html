@@ -474,6 +474,11 @@
                 }
                 populateFilters();
                 renderProducts();
+                                const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get('item');
+                if (startParam) {
+                    setTimeout(() => openProduct(startParam), 100);
+                }
+
             } catch (err) {
                 showError(err.message);
             }
@@ -614,7 +619,7 @@
         document.getElementById('productModal').classList.add('open');
     }
 function shareProduct(id) {
-    const shareUrl = `https://t.me{id}`;
+ const shareUrl = 'https://t.' + 'me/garazhniykit_bot/shop?startapp=' + id;
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(shareUrl).then(() => {
             if (tg && tg.showAlert) tg.showAlert('Ссылка на товар скопирована:\n' + shareUrl);
@@ -705,7 +710,9 @@ function shareProduct(id) {
             const p = entry.product;
             const clean = String(p.price || '0').replace(/[^\d.]/g, '');
             total += Number(clean || 0) * entry.qty;
-            lines.push(`${idx + 1}. ${p.title} (${p.sku || 'без арт.'}) — ${entry.qty} шт. × ${formatPrice(p.price)}`);
+ const mgrTag = p.manager ? ` | ${p.manager}` : '';
+            lines.push(`${idx + 1}. ${p.title} (${p.sku || 'без арт.'}${mgrTag}) — ${entry.qty} шт. × ${formatPrice(p.price)}`);
+
         });
         lines.push('');
         lines.push(`💰 Итого: ${total.toLocaleString('ru-RU')} ₽`);
