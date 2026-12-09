@@ -606,9 +606,24 @@
             <button class="btn-order" style="width:100%;" onclick="addToCart('${p.id}'); openProduct('${p.id}');">
                 ${inCart ? `✓ В корзине (${inCart} шт.) — Добавить ещё` : '🛒 Добавить в корзину'}
             </button>
+           <button class="btn-order secondary" style="width:100%; margin-top:8px;" onclick="shareProduct('${p.id}')">
+    🔗 Скопировать ссылку на товар
+</button>
+ 
         `;
         document.getElementById('productModal').classList.add('open');
     }
+function shareProduct(id) {
+    const shareUrl = `https://t.me{id}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+            if (tg && tg.showAlert) tg.showAlert('Ссылка на товар скопирована:\n' + shareUrl);
+            else alert('Ссылка скопирована: ' + shareUrl);
+        });
+    } else {
+        prompt('Скопируйте ссылку на товар:', shareUrl);
+    }
+}
 
     function addToCart(id) {
         const p = allProducts.find(item => String(item.id) === String(id));
