@@ -369,6 +369,7 @@
         <div class="tab" data-status="В наличии в РФ">🟢 В наличии в РФ</div>
         <div class="tab" data-status="Доставка 20-30 дн.">🚚 Доставка 20–30 дн.</div>
         <div class="tab" data-status="Предзаказ">🟡 Предзаказ</div>
+                <div class="tab" data-status="18+">🔞 18+</div>
     </div>
 </div>
 
@@ -416,6 +417,19 @@
         </div>
     </div>
 </div>
+<div class="modal" id="ageModal">
+    <div class="modal-content" style="text-align: center; padding-bottom: 36px;">
+        <div style="font-size: 40px; margin-bottom: 10px;">🔞</div>
+        <h3 style="margin-bottom: 8px; font-size: 20px;">Подтверждение возраста</h3>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.4;">
+            Этот раздел содержит коллекционные статуи и материалы для взрослых (18+). Подтвердите, что вам уже исполнилось 18 лет.
+        </p>
+        <div class="manager-btns">
+            <button class="btn-order" onclick="confirmAge(true)">Да, мне есть 18 лет</button>
+            <button class="btn-order secondary" onclick="confirmAge(false)">Мне меньше 18 лет</button>
+        </div>
+    </div>
+</div>
 
 <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -427,6 +441,8 @@
     let allProducts = [];
     let cart = {};
     let currentStatus = 'all';
+        let isAdultVerified = false;
+    let pendingProductId = null;
 
     function formatPrice(num) {
         const clean = String(num || '0').replace(/[^\d.]/g, '');
@@ -536,7 +552,14 @@
         const collection = document.getElementById('collectionFilter').value;
 
         const filtered = allProducts.filter(p => {
-            if (currentStatus !== 'all' && p.status !== currentStatus) return false;
+                    const filtered = allProducts.filter(p => {
+            const is18Plus = (p.collection || '').toLowerCase().includes('18+');
+            if (currentStatus === '18+') {
+                if (!is18Plus) return false;
+            } else {
+                if (is18Plus) return false;
+                if (currentStatus !== 'all' && p.status !== currentStatus) return false;
+            }
             if (studio !== 'all' && p.studio !== studio) return false;
             if (universe !== 'all' && p.universe !== universe) return false;
             if (edition !== 'all' && p.edition !== edition) return false;
@@ -587,6 +610,13 @@
     function openProduct(id) {
         const p = allProducts.find(item => String(item.id) === String(id));
         if (!p) return;
+                    const is18Plus = (p.collection || '').toLowerCase().includes('18+');
+        if (is18Plus && !isAdultVerified) {
+            pendingProductId = id;
+            document.getElementById('ageModal').classList.add('open');
+            return;
+        }
+
         const imgs = parseImages(p.image);
         const inCart = cart[p.id] ? cart[p.id].qty : 0;
 
@@ -729,8 +759,37 @@ function shareProduct(id) {
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
 
+        function confirmAge(allowed) {
+        closeModal('ageModal');
+        if (allowed) {
+            isAdultVerified = true;
+            if (pendingProductId) {
+                const targetId = pendingProductId;
+                pendingProductId = null;
+                openProduct(targetId);
+            } else {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelector('.tab[data-status="18+"]').classList.add('active');
+                currentStatus = '18+';
+                renderProducts();
+            }
+        } else {
+            pendingProductId = null;
+            if (currentStatus === '18+') {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelector('.tab[data-status="all"]').classList.add('active');
+                currentStatus = 'all';
+                renderProducts();
+            }
+        }
+    }
+
     document.querySelectorAll('.tab').forEach(tab => {
         tab.addEventListener('click', () => {
+            if (tab.dataset.status === '18+' && !isAdultVerified) {
+                document.getElementById('ageModal').classList.add('open');
+                return;
+            }
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
             currentStatus = tab.dataset.status;
