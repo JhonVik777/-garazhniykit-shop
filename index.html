@@ -552,7 +552,6 @@
         const collection = document.getElementById('collectionFilter').value;
 
         const filtered = allProducts.filter(p => {
-                    const filtered = allProducts.filter(p => {
             const is18Plus = (p.collection || '').toLowerCase().includes('18+');
             if (currentStatus === '18+') {
                 if (!is18Plus) return false;
