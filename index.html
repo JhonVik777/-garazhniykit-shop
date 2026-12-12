@@ -1160,7 +1160,7 @@ function getStatusBadgeClass(status) {
         if (!p) return;
 const variants = parseVariants(p.variants);
 const activeVar = variants.length ? (variants[varIdx] || variants[0]) : null;
-const cartKey = activeVar ? ${id}_${varIdx} : String(id);
+const cartKey = activeVar ? `${id}_${varIdx}` : String(id);
 const itemTitle = activeVar ? ${p.title} [${activeVar.name}] : p.title;
 const itemPrice = activeVar ? activeVar.price : p.price;
 if (!cart[cartKey]) {
