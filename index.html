@@ -94,6 +94,34 @@
             white-space: nowrap;
             cursor: pointer;
         }
+                .ht-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e53935, #b71c1c);
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            padding: 2px 5px;
+            border-radius: 4px;
+            border: 1px solid #ff8a80;
+            margin-right: 5px;
+            line-height: 1;
+            vertical-align: middle;
+        }
+        .card-ht-tag {
+            display: inline-block;
+            background: #d32f2f;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
         .tab.active {
             background: var(--accent);
             border-color: var(--accent);
@@ -392,6 +420,7 @@
         <div class="tab" data-status="В наличии в РФ">🟢 В наличии в РФ</div>
         <div class="tab" data-status="Доставка 20-30 дн.">🚚 Доставка 20–30 дн.</div>
         <div class="tab" data-status="Предзаказ">🟡 Предзаказ</div>
+                <div class="tab" data-status="Hot Toys"><span class="ht-badge">HT</span>Hot Toys</div>
                 <div class="tab" data-status="18+">🔞 18+</div>
     </div>
 </div>
@@ -616,6 +645,9 @@
             const imgs = parseImages(p.image);
             const inCart = Object.keys(cart).filter(k => k === String(p.id) || k.startsWith(p.id + '_')).reduce((sum, k) => sum + cart[k].qty, 0);
             const studioLabel = (p.studio && p.studio !== 'NoName') ? p.studio : (p.universe || 'Коллекционное');
+                               const isHotToys = (p.studio || '').toLowerCase().includes('hot toys');
+            const studioHtml = isHotToys ? `<span class="card-ht-tag">HT</span>${studioLabel}` : studioLabel;
+
             return `
                 <div class="card">
                     <div class="card-img-wrap" onclick="openProduct('${p.id}')">
@@ -625,7 +657,7 @@
                     </div>
                     <div class="card-body">
                         <div>
-                            <div class="card-studio">${studioLabel}</div>
+                            <div class="card-studio">${studioHtml}</div>
                             <div class="card-title" onclick="openProduct('${p.id}')">${p.title}</div>
                         </div>
                         <div>
