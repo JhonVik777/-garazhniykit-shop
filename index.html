@@ -619,7 +619,11 @@
         const clean = String(num || '0').replace(/[^\d.]/g, '');
         return Number(clean || 0).toLocaleString('ru-RU') + ' ₽';
     }
-
+function parseImages(imgStr) {
+    if (!imgStr || !imgStr.trim()) return [FALLBACK_IMG];
+    const list = imgStr.split(/[\s,]+/).map(s => s.trim()).filter(s => s.startsWith('http'));
+    return list.length ? list : [FALLBACK_IMG];
+}
        function parseVariants(varStr) {
         if (!varStr || !varStr.trim()) return [];
         return varStr.split('|').map(part => {
