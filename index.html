@@ -1158,7 +1158,6 @@ function getStatusBadgeClass(status) {
     function addToCart(id, varIdx = 0) {
         const p = allProducts.find(item => String(item.id) === String(id));
         if (!p) return;
-Use code with caution.
 const variants = parseVariants(p.variants);
 const activeVar = variants.length ? (variants[varIdx] || variants[0]) : null;
 const cartKey = activeVar ? ${id}_${varIdx} : String(id);
