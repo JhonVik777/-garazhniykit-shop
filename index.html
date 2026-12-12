@@ -135,6 +135,42 @@
             scrollbar-width: none;
         }
         .filters-row::-webkit-scrollbar { display: none; }
+                .sort-bar {
+            display: flex;
+            gap: 6px;
+            padding: 8px 16px 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .sort-bar::-webkit-scrollbar { display: none; }
+        .sort-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(26, 29, 45, 0.7);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .sort-chip svg {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            fill: none;
+        }
+        .sort-chip.active {
+            background: rgba(0, 229, 255, 0.12);
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+        }
+
         .filter-select {
             background: var(--card-bg);
             border: 1px solid var(--border);
@@ -452,6 +488,28 @@
                 <div class="tab" data-status="18+">🔞 18+</div>
     </div>
 </div>
+<div class="sort-bar" id="sortBar">
+    <div class="sort-chip active" data-sort="newest">
+        <svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+        Новинки
+    </div>
+    <div class="sort-chip" data-sort="popular">
+        <svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        Популярные
+    </div>
+    <div class="sort-chip" data-sort="price_asc">
+        <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        Дешевле
+    </div>
+    <div class="sort-chip" data-sort="price_desc">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        Дороже
+    </div>
+    <div class="sort-chip" data-sort="oldest">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Ранние
+    </div>
+</div>
 
 <div class="filters-row">
     <select id="studioFilter" class="filter-select"><option value="all">Все студии</option></select>
@@ -520,7 +578,8 @@
 
     let allProducts = [];
     let cart = {};
-    let currentStatus = 'all';
+    let currentStatus = 'all'; 
+        let currentSort = 'newest';
         let isAdultVerified = false;
     let pendingProductId = null;
 
@@ -571,7 +630,13 @@
                     const item = {};
                     headers.forEach((h, idx) => {
                         if (h) {
-                            const val = cells[idx] && cells[idx].v !== null && cells[idx].v !== undefined ? String(cells[idx].v).trim() : '';
+                            let val = cells[idx] && cells[idx].v !== null && cells[idx].v !== undefined ? String(cells[idx].v).trim() : '';
+if (h === 'date' && val.startsWith('Date(')) {
+    const parts = val.replace('Date(', '').replace(')', '').split(',');
+    if (parts.length >= 3) {
+        val = String(parts[2]).padStart(2, '0') + '.' + String(Number(parts[1]) + 1).padStart(2, '0') + '.' + parts[0];
+    }
+}
                             item[h] = val;
                         }
                     });
@@ -592,7 +657,7 @@
         }
     };
 
-    function showError(msg) {
+        function showError(msg) {
         document.getElementById('itemsCount').innerText = 'Ошибка';
         document.getElementById('catalogGrid').innerHTML = `<div class="loader" style="grid-column: span 2;">⚠️ ${msg}</div>`;
     }
@@ -665,6 +730,20 @@
             return true;
         });
 
+        filtered.sort((a, b) => {
+            const idA = Number(a.id) || 0;
+            const idB = Number(b.id) || 0;
+            const priceA = Number(String(a.price || '0').replace(/[^\d.]/g, '')) || 0;
+            const priceB = Number(String(b.price || '0').replace(/[^\d.]/g, '')) || 0;
+            const viewsA = Number(a.views) || 0;
+            const viewsB = Number(b.views) || 0;
+
+            if (currentSort === 'price_asc') return priceA - priceB;
+            if (currentSort === 'price_desc') return priceB - priceA;
+            if (currentSort === 'oldest') return idA - idB;
+            if (currentSort === 'popular') return viewsB - viewsA || idB - idA;
+            return idB - idA;
+        });
         document.getElementById('itemsCount').innerText = `Найдено: ${filtered.length}`;
         const grid = document.getElementById('catalogGrid');
 
@@ -936,6 +1015,14 @@
     ['searchInput', 'studioFilter', 'universeFilter', 'editionFilter', 'collectionFilter'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderProducts);
         document.getElementById(id).addEventListener('change', renderProducts);
+    });
+    document.querySelectorAll('.sort-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            document.querySelectorAll('.sort-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            currentSort = chip.dataset.sort;
+            renderProducts();
+        });
     });
 
     loadCatalog();
