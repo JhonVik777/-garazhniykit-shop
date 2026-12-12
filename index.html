@@ -623,11 +623,16 @@
         const clean = String(num || '0').replace(/[^\d.]/g, '');
         return Number(clean || 0).toLocaleString('ru-RU') + ' ₽';
     }
-function parseImages(imgStr) {
-    if (!imgStr || !imgStr.trim()) return [FALLBACK_IMG];
-    const list = imgStr.split(/[\s,]+/).map(s => s.trim()).filter(s => s.startsWith('http'));
-    return list.length ? list : [FALLBACK_IMG];
-}
+    function optimizeImgUrl(url, width = 900) {
+        if (!url || !url.startsWith('http') || url.includes('placehold.co')) return url;
+        const cdnBase = 'https://' + 'wsrv.nl/?url=';
+        return `${cdnBase}${encodeURIComponent(url)}&w=${width}&output=webp&q=82`;
+    }
+    function parseImages(imgStr, width = 900) {
+        if (!imgStr || !imgStr.trim()) return [FALLBACK_IMG];
+        const list = imgStr.split(/[\s,]+/).map(s => s.trim()).filter(s => s.startsWith('http')).map(u => optimizeImgUrl(u, width));
+        return list.length ? list : [FALLBACK_IMG];
+    }
        function parseVariants(varStr) {
         if (!varStr || !varStr.trim()) return [];
         return varStr.split('|').map(part => {
@@ -801,7 +806,7 @@ if (h === 'date' && val.startsWith('Date(')) {
 
             const itemDate = (p.date || '').trim();
             const isNew = itemDate !== '' && itemDate === todayStr;
-            const imgs = parseImages(p.image);
+            const imgs = parseImages(p.image, 600);
             const inCart = Object.keys(cart).filter(k => k === String(p.id) || k.startsWith(p.id + '_')).reduce((sum, k) => sum + cart[k].qty, 0);
             const studioLabel = (p.studio && p.studio !== 'NoName') ? p.studio : (p.universe || 'Коллекционное');
             const isHotToysCard = (p.studio || '').toLowerCase().includes('hot toys');
