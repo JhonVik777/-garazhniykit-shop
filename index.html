@@ -583,10 +583,13 @@
         if (event !== 'checkout' && trackedInSession.has(spamKey)) return;
         trackedInSession.add(spamKey);
 
-        const userObj = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-        const userLabel = userObj ? (userObj.username ? '@' + userObj.username : 'ID:' + userObj.id) : 'Гость';
-               const ignoreUsers = ['@onechesterr', '@iri_aver', '@sweepteach'];
-        if (ignoreUsers.includes(userLabel.toLowerCase())) return;
+                const userObj = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+        const rawUser = userObj ? (userObj.username ? '@' + userObj.username : 'ID:' + userObj.id) : 'Гость';
+        const ignoreUsers = ['@onechesterr', '@iri_aver', '@sweepteach'];
+        if (ignoreUsers.includes(rawUser.toLowerCase())) return;
+
+        const fullName = userObj ? [userObj.first_name, userObj.last_name].filter(Boolean).join(' ') : '';
+        const userLabel = userObj ? (userObj.username ? `@${userObj.username} (${fullName})` : `${fullName || 'Без имени'} [ID:${userObj.id}]`) : 'Гость';
 
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '-';
         const platform = tg && tg.platform ? tg.platform : 'web';
