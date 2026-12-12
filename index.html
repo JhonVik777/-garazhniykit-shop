@@ -574,6 +574,35 @@
     if (tg) tg.expand();
 
     const SHEET_ID = '1-NsuAmyR-OJTyWCgT34Mi6oJj6F-64YGXzwV4XPVzRo';
+        const ANALYTICS_URL = 'https://script.google.com/macros/s/AKfycbwiG7gswR__FKbsubmRSBoOJ41aAjuYMU1RPtSySdc1xc5h4puX3n_xvwku56xz5yWadA/exec';
+    const trackedInSession = new Set();
+
+    function trackEvent(event, extra = {}) {
+        if (!ANALYTICS_URL || ANALYTICS_URL.includes('ВСТАВЬТЕ')) return;
+        const spamKey = `${event}_${extra.id || 'app'}`;
+        if (event !== 'checkout' && trackedInSession.has(spamKey)) return;
+        trackedInSession.add(spamKey);
+
+        const userObj = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+        const userLabel = userObj ? (userObj.username ? '@' + userObj.username : 'ID:' + userObj.id) : 'Гость';
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '-';
+        const platform = tg && tg.platform ? tg.platform : 'web';
+
+        fetch(ANALYTICS_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            keepalive: true,
+            body: JSON.stringify({
+                event: event,
+                id: extra.id || '-',
+                title: extra.title || '-',
+                manager: extra.manager || '-',
+                user: userLabel,
+                tz: tz,
+                platform: platform
+            })
+        }).catch(() => {});
+    }
     const FALLBACK_IMG = 'https://placehold.co/600x700/1a1d2d/7c4dff?text=Garazhniy+Kit';
 
     let allProducts = [];
@@ -751,11 +780,18 @@ if (h === 'date' && val.startsWith('Date(')) {
             grid.innerHTML = '<div class="loader" style="grid-column: span 2;">По выбранным фильтрам ничего не найдено 🤷‍♂️</div>';
             return;
         }
+        const totalViews = allProducts.reduce((sum, item) => sum + (Number(item.views) || 0), 0);
+        const avgViews = allProducts.length ? (totalViews / allProducts.length) : 0;
+
 
         const now = new Date();
         const todayStr = String(now.getDate()).padStart(2, '0') + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + now.getFullYear();
 
         grid.innerHTML = filtered.map(p => {
+                                   const itemViews = Number(p.views) || 0;
+            const isHot = itemViews >= 5 && itemViews >= avgViews * 1.5;
+
+
             const itemDate = (p.date || '').trim();
             const isNew = itemDate !== '' && itemDate === todayStr;
             const imgs = parseImages(p.image);
@@ -769,7 +805,9 @@ if (h === 'date' && val.startsWith('Date(')) {
                     <div class="card-img-wrap" onclick="openProduct('${p.id}')">
                         <img src="${imgs[0]}" class="card-img" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
                         <div class="badge-status ${getStatusBadgeClass(p.status)}">${p.status}</div>
-                        ${isNew ? `<div class="badge-new">NEW</div>` : ''}
+                        ${isNew ? `<div class="badge-new">NEW</div>` : ''} 
+                                                ${isHot ? `<div class="badge-hot">🔥 Хит</div>` : ''}
+
                         ${p.edition ? `<div class="badge-edition">${p.edition}</div>` : ''}
                     </div>
                     <div class="card-body">
@@ -798,7 +836,7 @@ if (h === 'date' && val.startsWith('Date(')) {
             document.getElementById('ageModal').classList.add('open');
             return;
         }
-
+trackEvent('open_product', { id: p.id, title: p.title, manager: p.manager || '-' });
         const imgs = parseImages(p.image);
         const variants = parseVariants(p.variants);
         const activeVar = variants.length ? (variants[selectedVarIdx] || variants[0]) : null;
@@ -962,7 +1000,7 @@ if (h === 'date' && val.startsWith('Date(')) {
         lines.push('');
         lines.push(`💰 Итого: ${total.toLocaleString('ru-RU')} ₽`);
         lines.push('Подскажите, пожалуйста, по наличию и расчету доставки!');
-
+trackEvent('checkout', { id: entries.map(e => e.product.id).join(','), title: `Заказ на ${total} ₽`, manager: '@' + managerUsername });
         const url = `https://t.me/${managerUsername}?text=${encodeURIComponent(lines.join('\n'))}`;
         if (tg && tg.openTelegramLink) {
             tg.openTelegramLink(url);
