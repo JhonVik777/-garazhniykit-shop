@@ -585,6 +585,9 @@
 
         const userObj = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
         const userLabel = userObj ? (userObj.username ? '@' + userObj.username : 'ID:' + userObj.id) : 'Гость';
+               const ignoreUsers = ['@onechesterr', '@iri_aver', '@sweepteach'];
+        if (ignoreUsers.includes(userLabel.toLowerCase())) return;
+
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '-';
         const platform = tg && tg.platform ? tg.platform : 'web';
 
@@ -617,19 +620,15 @@
         return Number(clean || 0).toLocaleString('ru-RU') + ' ₽';
     }
 
-    function parseImages(imgStr) {
-        if (!imgStr || !imgStr.trim()) return [FALLBACK_IMG];
-        const list = imgStr.split(/[\s,]+/).map(s => s.trim()).filter(s => s.startsWith('http'));
-        return list.length ? list : [FALLBACK_IMG];
-    }
-    function parseVariants(varStr) {
+       function parseVariants(varStr) {
         if (!varStr || !varStr.trim()) return [];
         return varStr.split('|').map(part => {
-            const [name, price, deposit] = part.split(':').map(s => s.trim());
+            const [name, price, deposit, imgNum] = part.split(':').map(s => s.trim());
             return {
                 name: name || 'Стандарт',
                 price: price || '0',
-                deposit: deposit || '0'
+                deposit: deposit || '0',
+                imgIdx: imgNum ? Math.max(0, Number(imgNum) - 1) : null
             };
         }).filter(v => v.name);
     }
@@ -883,6 +882,21 @@ trackEvent('open_product', { id: p.id, title: p.title, manager: p.manager || '-'
                 🔗 Скопировать ссылку на товар
             </button>
         `;
+                
+        const modal = document.getElementById('productModal');
+        modal.classList.add('open');
+        const galleryEl = modal.querySelector('.gallery');
+        if (galleryEl) {
+            setTimeout(() => {
+                const targetIdx = (activeVar && activeVar.imgIdx !== null && activeVar.imgIdx < imgs.length) ? activeVar.imgIdx : 0;
+                galleryEl.scrollTo({
+                    left: targetIdx * galleryEl.clientWidth,
+                    behavior: selectedVarIdx > 0 ? 'smooth' : 'auto'
+                });
+            }, 30);
+        }
+    }
+
         document.getElementById('productModal').classList.add('open');
     }
 
