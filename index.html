@@ -159,6 +159,34 @@
             display: flex;
             flex-direction: column;
         }
+                @keyframes neonBorderGlow {
+            0%, 100% {
+                border-color: var(--neon-blue);
+                box-shadow: 0 0 12px rgba(0, 229, 255, 0.35), inset 0 0 6px rgba(0, 229, 255, 0.15);
+            }
+            50% {
+                border-color: var(--accent);
+                box-shadow: 0 0 16px rgba(124, 77, 255, 0.55), inset 0 0 8px rgba(124, 77, 255, 0.25);
+            }
+        }
+        .card.is-new {
+            border: 1.5px solid var(--neon-blue);
+            animation: neonBorderGlow 3s ease-in-out infinite;
+        }
+        .badge-new {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--accent));
+            color: #0f111a;
+            box-shadow: 0 2px 8px rgba(0, 229, 255, 0.4);
+        }
+
         .card-img-wrap {
             position: relative;
             width: 100%;
@@ -607,7 +635,7 @@
         return 'status-preorder';
     }
 
-    function renderProducts() {
+       function renderProducts() {
         const query = document.getElementById('searchInput').value.toLowerCase().trim();
         const studio = document.getElementById('studioFilter').value;
         const universe = document.getElementById('universeFilter').value;
@@ -616,8 +644,12 @@
 
         const filtered = allProducts.filter(p => {
             const is18Plus = (p.collection || '').toLowerCase().includes('18+');
+            const isHotToys = (p.studio || '').toLowerCase().includes('hot toys');
+
             if (currentStatus === '18+') {
                 if (!is18Plus) return false;
+            } else if (currentStatus === 'Hot Toys') {
+                if (is18Plus || !isHotToys) return false;
             } else {
                 if (is18Plus) return false;
                 if (currentStatus !== 'all' && p.status !== currentStatus) return false;
@@ -641,18 +673,24 @@
             return;
         }
 
-               grid.innerHTML = filtered.map(p => {
+        const now = new Date();
+        const todayStr = String(now.getDate()).padStart(2, '0') + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + now.getFullYear();
+
+        grid.innerHTML = filtered.map(p => {
+            const itemDate = (p.date || '').trim();
+            const isNew = itemDate !== '' && itemDate === todayStr;
             const imgs = parseImages(p.image);
             const inCart = Object.keys(cart).filter(k => k === String(p.id) || k.startsWith(p.id + '_')).reduce((sum, k) => sum + cart[k].qty, 0);
             const studioLabel = (p.studio && p.studio !== 'NoName') ? p.studio : (p.universe || 'Коллекционное');
-                               const isHotToys = (p.studio || '').toLowerCase().includes('hot toys');
-            const studioHtml = isHotToys ? `<span class="card-ht-tag">HT</span>${studioLabel}` : studioLabel;
+            const isHotToysCard = (p.studio || '').toLowerCase().includes('hot toys');
+            const studioHtml = isHotToysCard ? `<span class="card-ht-tag">HT</span>${studioLabel}` : studioLabel;
 
             return `
-                <div class="card">
+                <div class="card ${isNew ? 'is-new' : ''}">
                     <div class="card-img-wrap" onclick="openProduct('${p.id}')">
                         <img src="${imgs[0]}" class="card-img" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
                         <div class="badge-status ${getStatusBadgeClass(p.status)}">${p.status}</div>
+                        ${isNew ? `<div class="badge-new">NEW</div>` : ''}
                         ${p.edition ? `<div class="badge-edition">${p.edition}</div>` : ''}
                     </div>
                     <div class="card-body">
