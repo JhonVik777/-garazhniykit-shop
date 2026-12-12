@@ -898,7 +898,6 @@ trackEvent('open_product', { id: p.id, title: p.title, manager: p.manager || '-'
     }
 
         document.getElementById('productModal').classList.add('open');
-    }
 
         function addToCart(id, varIdx = 0) {
         const p = allProducts.find(item => String(item.id) === String(id));
