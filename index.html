@@ -1211,33 +1211,6 @@ function getStatusBadgeClass(status) {
             }
         });
     }
-
-       let gyroBound = false;
-    function initCardTiltSensors() {
-        if (gyroBound) return;
-        gyroBound = true;
-        window.addEventListener('deviceorientation', (e) => {
-            const modal = document.getElementById('productModal');
-            if (!modal || !modal.classList.contains('open')) return;
-            const content = modal.querySelector('.modal-content');
-            const stage = modal.querySelector('.gallery-stage');
-            if (!content || e.gamma === null || e.beta === null) return;
-
-            const tiltY = Math.max(-9, Math.min(9, e.gamma * 0.25));
-            const tiltX = Math.max(-7, Math.min(7, (e.beta - 45) * 0.2));
-            content.style.setProperty('--tilt-y', tiltY.toFixed(1) + 'deg');
-            content.style.setProperty('--tilt-x', (-tiltX).toFixed(1) + 'deg');
-            content.style.transform = 'perspective(1100px) rotateY(' + tiltY.toFixed(1) + 'deg) rotateX(' + (-tiltX).toFixed(1) + 'deg)';
-
-            if (stage) {
-                const gx = Math.round(50 + tiltY * 4.5);
-                const gy = Math.round(50 + tiltX * 4.5);
-                stage.style.setProperty('--gx', gx + '%');
-                stage.style.setProperty('--gy', gy + '%');
-            }
-        });
-    }
-
     function moveHoloGlare(e, stageEl) {
         const rect = stageEl.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
