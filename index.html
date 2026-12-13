@@ -749,14 +749,43 @@
             box-shadow: 0 0 10px rgba(179, 136, 255, 0.7);
         }
 
-        /* 3D РАСКРЫТИЕ КАРТОЧКИ + ГОЛОГРАФИЧЕСКИЙ БЛИК */
-        #productModal .modal-content {
-            transform-style: preserve-3d;
-            animation: nftCardFlipIn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+              /* ПАРЯЩАЯ 3D-КАРТОЧКА + ЛЕВИТАЦИЯ + ЖИВОЙ ПЕРЕЛИВ */
+        #productModal {
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            perspective: 1200px;
         }
-        @keyframes nftCardFlipIn {
-            0% { opacity: 0; transform: perspective(900px) rotateY(-14deg) translateY(35px) scale(0.94); }
-            100% { opacity: 1; transform: perspective(900px) rotateY(0deg) translateY(0) scale(1); }
+        #productModal .modal-content {
+            width: 100%;
+            max-width: 420px;
+            max-height: 86vh;
+            border-radius: 24px;
+            border-width: 2px;
+            transform-style: preserve-3d;
+            will-change: transform;
+            animation: nftPackReveal 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 28px rgba(124, 77, 255, 0.3);
+        }
+        #productModal .modal-content.rarity-ssr {
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 32px rgba(255, 213, 79, 0.45);
+        }
+        #productModal .modal-content.rarity-ur {
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 36px rgba(0, 229, 255, 0.5);
+        }
+        @keyframes nftPackReveal {
+            0% {
+                opacity: 0;
+                transform: perspective(1100px) rotateY(-28deg) rotateX(10deg) translateY(50px) scale(0.86);
+            }
+            60% {
+                opacity: 1;
+                transform: perspective(1100px) rotateY(4deg) rotateX(-2deg) translateY(-4px) scale(1.01);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(1100px) rotateY(var(--tilt-y, 0deg)) rotateX(var(--tilt-x, 0deg)) translateY(0) scale(1);
+            }
         }
         .gallery-stage {
             position: relative;
@@ -769,17 +798,21 @@
             position: absolute;
             inset: 0;
             pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.25s ease;
+            opacity: 0.55;
             mix-blend-mode: screen;
-            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,0.35), rgba(0,229,255,0.18) 35%, rgba(179,136,255,0.15) 60%, transparent 80%);
+            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 40%), rgba(255,255,255,0.32), rgba(0,229,255,0.18) 38%, rgba(179,136,255,0.14) 65%, transparent 85%);
             z-index: 4;
+            transition: background 0.1s ease-out;
+            animation: autoHoloSweep 5s ease-in-out infinite alternate;
         }
         .holo-glare.ssr-glare {
-            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,245,157,0.45), rgba(255,179,0,0.22) 40%, transparent 75%);
+            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 40%), rgba(255,248,196,0.42), rgba(255,193,7,0.22) 42%, transparent 78%);
         }
-        .gallery-stage.glare-active .holo-glare { opacity: 1; }
-
+        @keyframes autoHoloSweep {
+            0% { --gx: 25%; --gy: 25%; }
+            50% { --gx: 75%; --gy: 55%; }
+            100% { --gx: 35%; --gy: 75%; }
+        }
         /* СТЕКЛЯННАЯ КНОПКА СКРЕПКИ В ПРАВОМ НИЖНЕМ УГЛУ ФОТО */
         .btn-clip-share {
             position: absolute;
@@ -1153,6 +1186,58 @@ function getStatusBadgeClass(status) {
         '</div>';
     }
 
+        let gyroBound = false;
+    function initCardTiltSensors() {
+        if (gyroBound) return;
+        gyroBound = true;
+        window.addEventListener('deviceorientation', (e) => {
+            const modal = document.getElementById('productModal');
+            if (!modal || !modal.classList.contains('open')) return;
+            const content = modal.querySelector('.modal-content');
+            const stage = modal.querySelector('.gallery-stage');
+            if (!content || e.gamma === null || e.beta === null) return;
+
+            const tiltY = Math.max(-9, Math.min(9, e.gamma * 0.25));
+            const tiltX = Math.max(-7, Math.min(7, (e.beta - 45) * 0.2));
+            content.style.setProperty('--tilt-y', tiltY.toFixed(1) + 'deg');
+            content.style.setProperty('--tilt-x', (-tiltX).toFixed(1) + 'deg');
+            content.style.transform = 'perspective(1100px) rotateY(' + tiltY.toFixed(1) + 'deg) rotateX(' + (-tiltX).toFixed(1) + 'deg)';
+
+            if (stage) {
+                const gx = Math.round(50 + tiltY * 4.5);
+                const gy = Math.round(50 + tiltX * 4.5);
+                stage.style.setProperty('--gx', gx + '%');
+                stage.style.setProperty('--gy', gy + '%');
+            }
+        });
+    }
+
+       let gyroBound = false;
+    function initCardTiltSensors() {
+        if (gyroBound) return;
+        gyroBound = true;
+        window.addEventListener('deviceorientation', (e) => {
+            const modal = document.getElementById('productModal');
+            if (!modal || !modal.classList.contains('open')) return;
+            const content = modal.querySelector('.modal-content');
+            const stage = modal.querySelector('.gallery-stage');
+            if (!content || e.gamma === null || e.beta === null) return;
+
+            const tiltY = Math.max(-9, Math.min(9, e.gamma * 0.25));
+            const tiltX = Math.max(-7, Math.min(7, (e.beta - 45) * 0.2));
+            content.style.setProperty('--tilt-y', tiltY.toFixed(1) + 'deg');
+            content.style.setProperty('--tilt-x', (-tiltX).toFixed(1) + 'deg');
+            content.style.transform = 'perspective(1100px) rotateY(' + tiltY.toFixed(1) + 'deg) rotateX(' + (-tiltX).toFixed(1) + 'deg)';
+
+            if (stage) {
+                const gx = Math.round(50 + tiltY * 4.5);
+                const gy = Math.round(50 + tiltX * 4.5);
+                stage.style.setProperty('--gx', gx + '%');
+                stage.style.setProperty('--gy', gy + '%');
+            }
+        });
+    }
+
     function moveHoloGlare(e, stageEl) {
         const rect = stageEl.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -1161,7 +1246,6 @@ function getStatusBadgeClass(status) {
         const y = Math.round(((clientY - rect.top) / rect.height) * 100);
         stageEl.style.setProperty('--gx', x + '%');
         stageEl.style.setProperty('--gy', y + '%');
-        stageEl.classList.add('glare-active');
     }
 
     function renderProducts() {
@@ -1331,6 +1415,9 @@ function getStatusBadgeClass(status) {
             '<button class="btn-order" style="width:100%;" onclick="addToCart(\'' + p.id + '\', ' + selectedVarIdx + '); openProduct(\'' + p.id + '\', ' + selectedVarIdx + ');">' +
                 (inCart ? '✓ В корзине (' + inCart + ' шт.) — Добавить ещё' : '🛒 Добавить в корзину') +
             '</button>';
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            DeviceOrientationEvent.requestPermission().catch(() => {});
+        }
 
         modal.classList.add('open');
         const galleryEl = modal.querySelector('.gallery');
@@ -1644,6 +1731,8 @@ function getStatusBadgeClass(status) {
 
     trackEvent('open_app');
     loadCatalog();
+        initCardTiltSensors();
+
 </script>
 </body>
 </html>
