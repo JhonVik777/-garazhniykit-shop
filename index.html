@@ -768,7 +768,6 @@
             box-shadow: 0 0 10px rgba(179, 136, 255, 0.7);
         }
 
-        /* СТЕКЛЯННОЕ ПОЛУПРОЗРАЧНОЕ NFT-ОКНО КАРТОЧКИ В ЦВЕТ РАМОЧКИ */
         /* СТЕКЛЯННОЕ ПОЛУПРОЗРАЧНОЕ NFT-ОКНО С БЛЮРОМ ПРОМО-ФОТО ВНУТРИ КАРТОЧКИ */
         #productModal {
             align-items: center;
@@ -779,6 +778,7 @@
             -webkit-backdrop-filter: blur(8px);
         }
         #productModal .modal-content {
+            position: relative;
             width: 100%;
             max-width: 420px;
             max-height: 86vh;
@@ -786,47 +786,47 @@
             border-width: 1.5px;
             border-style: solid;
             color: #ffffff;
-            background: rgba(14, 17, 28, 0.72);
-            overflow-x: hidden;
-            overflow-y: auto;
+            background: #10131e;
+            overflow: hidden;
             padding: 0;
+            display: flex;
+            flex-direction: column;
             animation: nftGlassPopIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards,
                        nftFloatIdle 4.6s ease-in-out 0.44s infinite;
         }
 
-        /* Размытое промо-фото внутри карточки (не уезжает при скролле и не перекрывает текст) */
-        .nft-card-bg-anchor {
-            position: sticky;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 0;
-            overflow: visible;
+        /* Слой с размытым промо-фото строго внутри рамки карточки */
+        .nft-bg-layer {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            border-radius: 22px;
             z-index: 0;
             pointer-events: none;
         }
-        .nft-card-bg-photo {
+        .nft-bg-layer img {
             width: 100%;
-            height: 86vh;
-            background-size: cover;
-            background-position: center;
-            filter: blur(26px) saturate(1.45) brightness(0.72);
-            transform: scale(1.18);
-            opacity: 0.78;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(28px) saturate(1.4) brightness(0.62);
+            -webkit-filter: blur(28px) saturate(1.4) brightness(0.62);
+            transform: scale(1.25);
+            opacity: 0.85;
         }
-        .nft-card-bg-tint {
+        .nft-bg-tint {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 86vh;
+            inset: 0;
             pointer-events: none;
         }
 
-        /* Внутренний слой с контентом строго поверх блюра */
+        /* Скроллящийся контент строго поверх фонового слоя */
         #modalBody {
             position: relative;
             z-index: 2;
+            width: 100%;
+            max-height: 86vh;
+            overflow-y: auto;
+            overflow-x: hidden;
             padding: 20px 16px 32px;
         }
 
@@ -835,54 +835,55 @@
             border-color: rgba(140, 150, 185, 0.7);
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 26px rgba(130, 140, 175, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.24);
         }
-        #productModal .modal-content.rarity-common .nft-card-bg-tint {
-            background: linear-gradient(160deg, rgba(130, 140, 175, 0.22) 0%, rgba(14, 17, 28, 0.62) 55%, rgba(14, 17, 28, 0.82) 100%);
+        #productModal .modal-content.rarity-common .nft-bg-tint {
+            background: linear-gradient(160deg, rgba(130, 140, 175, 0.24) 0%, rgba(14, 17, 28, 0.65) 55%, rgba(14, 17, 28, 0.84) 100%);
         }
 
         #productModal .modal-content.rarity-r {
             border-color: rgba(176, 190, 197, 0.85);
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 28px rgba(176, 190, 197, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.28);
         }
-        #productModal .modal-content.rarity-r .nft-card-bg-tint {
-            background: linear-gradient(160deg, rgba(176, 190, 197, 0.24) 0%, rgba(14, 18, 28, 0.60) 55%, rgba(14, 18, 28, 0.82) 100%);
+        #productModal .modal-content.rarity-r .nft-bg-tint {
+            background: linear-gradient(160deg, rgba(176, 190, 197, 0.26) 0%, rgba(14, 18, 28, 0.64) 55%, rgba(14, 18, 28, 0.84) 100%);
         }
 
         #productModal .modal-content.rarity-sr {
             border-color: #29b6f6;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 32px rgba(41, 182, 246, 0.4), inset 0 1px 0 rgba(179, 229, 252, 0.35);
         }
-        #productModal .modal-content.rarity-sr .nft-card-bg-tint {
-            background: linear-gradient(160deg, rgba(41, 182, 246, 0.28) 0%, rgba(12, 20, 36, 0.58) 55%, rgba(12, 20, 36, 0.80) 100%);
+        #productModal .modal-content.rarity-sr .nft-bg-tint {
+            background: linear-gradient(160deg, rgba(41, 182, 246, 0.30) 0%, rgba(12, 20, 36, 0.62) 55%, rgba(12, 20, 36, 0.82) 100%);
         }
 
         #productModal .modal-content.rarity-epic {
             border-color: #00e5ff;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 36px rgba(0, 229, 255, 0.45), inset 0 1px 0 rgba(180, 250, 255, 0.38);
         }
-        #productModal .modal-content.rarity-epic .nft-card-bg-tint {
-            background: linear-gradient(160deg, rgba(0, 229, 255, 0.28) 0%, rgba(11, 22, 36, 0.58) 55%, rgba(11, 22, 36, 0.80) 100%);
+        #productModal .modal-content.rarity-epic .nft-bg-tint {
+            background: linear-gradient(160deg, rgba(0, 229, 255, 0.30) 0%, rgba(11, 22, 36, 0.62) 55%, rgba(11, 22, 36, 0.82) 100%);
         }
 
         #productModal .modal-content.rarity-ssr {
             border-color: #ffd54f;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 40px rgba(255, 213, 79, 0.52), inset 0 1px 0 rgba(255, 248, 200, 0.45);
         }
-        #productModal .modal-content.rarity-ssr .nft-card-bg-tint {
-            background: linear-gradient(160deg, rgba(255, 213, 79, 0.30) 0%, rgba(24, 19, 14, 0.56) 52%, rgba(20, 16, 12, 0.80) 100%);
+        #productModal .modal-content.rarity-ssr .nft-bg-tint {
+            background: linear-gradient(160deg, rgba(255, 213, 79, 0.32) 0%, rgba(24, 19, 14, 0.60) 52%, rgba(20, 16, 12, 0.82) 100%);
         }
 
         #productModal .modal-content.rarity-ur {
             border-color: #b388ff;
             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 44px rgba(179, 136, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
         }
-        #productModal .modal-content.rarity-ur .nft-card-bg-tint {
-            background: linear-gradient(145deg, rgba(124, 77, 255, 0.32) 0%, rgba(16, 17, 32, 0.56) 50%, rgba(0, 229, 255, 0.22) 80%, rgba(16, 17, 32, 0.80) 100%);
+        #productModal .modal-content.rarity-ur .nft-bg-tint {
+            background: linear-gradient(145deg, rgba(124, 77, 255, 0.34) 0%, rgba(16, 17, 32, 0.60) 50%, rgba(0, 229, 255, 0.24) 80%, rgba(16, 17, 32, 0.82) 100%);
         }
 
         #productModal .modal-close {
             z-index: 12;
-            background: rgba(15, 17, 26, 0.65);
+            background: rgba(15, 17, 26, 0.68);
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.25);
         }
         #productModal h2 {
@@ -892,21 +893,23 @@
         #productModal .modal-desc {
             color: #ffffff;
             text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
-            background: rgba(10, 12, 20, 0.42);
+            background: rgba(10, 12, 20, 0.46);
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             padding: 12px;
             border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.14);
         }
         #productModal .meta-tag,
         #productModal .variant-pill {
-            background: rgba(12, 15, 24, 0.52);
+            background: rgba(12, 15, 24, 0.56);
             border: 1px solid rgba(255, 255, 255, 0.18);
             color: #f4f6ff;
             backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
         #productModal .variant-pill.active {
-            background: rgba(124, 77, 255, 0.38);
+            background: rgba(124, 77, 255, 0.4);
             border-color: var(--neon-blue);
             color: #ffffff;
         }
@@ -1091,6 +1094,10 @@
 
 <div class="modal" id="productModal" onclick="closeModalOnBg(event, 'productModal')">
     <div class="modal-content">
+        <div class="nft-bg-layer">
+            <img id="nftBgImg" src="" alt="">
+            <div class="nft-bg-tint"></div>
+        </div>
         <div class="modal-close" onclick="closeModal('productModal')">×</div>
         <div id="modalBody"></div>
     </div>
@@ -1459,12 +1466,10 @@ function getStatusBadgeClass(status) {
         }
 
         const coverImg = (activeVar && activeVar.imgIdx !== null && imgs[activeVar.imgIdx]) ? imgs[activeVar.imgIdx] : imgs[0];
+        const bgImgEl = document.getElementById('nftBgImg');
+        if (bgImgEl) bgImgEl.src = coverImg;
 
         document.getElementById('modalBody').innerHTML =
-            '<div class="nft-card-bg-anchor">' +
-                '<div class="nft-card-bg-photo" style="background-image:url(\'' + coverImg + '\');"></div>' +
-                '<div class="nft-card-bg-tint"></div>' +
-            '</div>' +
             '<div class="gallery-stage">' +
 
                     imgs.map(src => '<img src="' + src + '" onerror="this.src=\'' + FALLBACK_IMG + '\'">').join('') +
