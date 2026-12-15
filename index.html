@@ -768,14 +768,14 @@
             box-shadow: 0 0 10px rgba(179, 136, 255, 0.7);
         }
 
-        /* СТЕКЛЯННОЕ ПОЛУПРОЗРАЧНОЕ NFT-ОКНО КАРТОЧКИ С АМБИЕНТ-ФОНОМ И ЛЁГКОЙ ЛЕВИТАЦИЕЙ */
+        /* СТЕКЛЯННОЕ ПОЛУПРОЗРАЧНОЕ NFT-ОКНО КАРТОЧКИ В ЦВЕТ РАМОЧКИ */
         #productModal {
             align-items: center;
             justify-content: center;
             padding: 14px;
-            background: rgba(8, 10, 18, 0.78);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(6, 8, 15, 0.62);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
         }
         #productModal .modal-content {
             width: 100%;
@@ -784,82 +784,87 @@
             border-radius: 24px;
             border-width: 1.5px;
             border-style: solid;
-            background: rgba(16, 19, 30, 0.82);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            color: #ffffff;
+            backdrop-filter: blur(26px) saturate(165%);
+            -webkit-backdrop-filter: blur(26px) saturate(165%);
             overflow-x: hidden;
             overflow-y: auto;
             animation: nftGlassPopIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards,
                        nftFloatIdle 4.6s ease-in-out 0.44s infinite;
         }
-        /* Цветовые отливы стеклянного NFT-окна под каждый грейд */
+
+        /* Полупрозрачное тонированное стекло + подсветка под каждый грейд редкости */
         #productModal .modal-content.rarity-common {
-            border-color: rgba(120, 130, 165, 0.65);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 26px rgba(120, 130, 165, 0.22), inset 0 0 28px rgba(120, 130, 165, 0.12);
+            border-color: rgba(140, 150, 185, 0.65);
+            background: linear-gradient(155deg, rgba(130, 140, 175, 0.20) 0%, rgba(16, 19, 32, 0.66) 55%, rgba(110, 120, 155, 0.16) 100%);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 26px rgba(130, 140, 175, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 28px rgba(130, 140, 175, 0.14);
         }
         #productModal .modal-content.rarity-r {
-            border-color: #90a4ae;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 28px rgba(144, 164, 174, 0.3), inset 0 0 30px rgba(144, 164, 174, 0.14);
+            border-color: rgba(176, 190, 197, 0.8);
+            background: linear-gradient(155deg, rgba(176, 190, 197, 0.22) 0%, rgba(16, 20, 32, 0.65) 55%, rgba(144, 164, 174, 0.18) 100%);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 28px rgba(176, 190, 197, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 30px rgba(176, 190, 197, 0.16);
         }
         #productModal .modal-content.rarity-sr {
             border-color: #29b6f6;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 32px rgba(41, 182, 246, 0.38), inset 0 0 32px rgba(41, 182, 246, 0.16);
+            background: linear-gradient(155deg, rgba(41, 182, 246, 0.25) 0%, rgba(14, 20, 36, 0.64) 55%, rgba(41, 182, 246, 0.18) 100%);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82), 0 0 32px rgba(41, 182, 246, 0.4), inset 0 1px 0 rgba(179, 229, 252, 0.35), inset 0 0 32px rgba(41, 182, 246, 0.2);
         }
         #productModal .modal-content.rarity-epic {
             border-color: #00e5ff;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 34px rgba(0, 229, 255, 0.42), inset 0 0 34px rgba(0, 229, 255, 0.18);
+            background: linear-gradient(155deg, rgba(0, 229, 255, 0.26) 0%, rgba(13, 21, 36, 0.64) 55%, rgba(0, 229, 255, 0.18) 100%);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82), 0 0 36px rgba(0, 229, 255, 0.45), inset 0 1px 0 rgba(180, 250, 255, 0.38), inset 0 0 34px rgba(0, 229, 255, 0.22);
         }
         #productModal .modal-content.rarity-ssr {
             border-color: #ffd54f;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 38px rgba(255, 213, 79, 0.48), inset 0 0 36px rgba(255, 213, 79, 0.2);
+            background: linear-gradient(155deg, rgba(255, 213, 79, 0.26) 0%, rgba(24, 20, 16, 0.64) 52%, rgba(255, 179, 0, 0.20) 100%);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(255, 213, 79, 0.52), inset 0 1px 0 rgba(255, 248, 200, 0.45), inset 0 0 38px rgba(255, 213, 79, 0.24);
         }
         #productModal .modal-content.rarity-ur {
             border-color: #b388ff;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88), 0 0 42px rgba(0, 229, 255, 0.52), inset 0 0 38px rgba(179, 136, 255, 0.24);
+            background: linear-gradient(145deg, rgba(124, 77, 255, 0.28) 0%, rgba(16, 17, 32, 0.64) 50%, rgba(0, 229, 255, 0.22) 80%, rgba(255, 64, 129, 0.22) 100%);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 44px rgba(179, 136, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 0 40px rgba(179, 136, 255, 0.26);
         }
 
-        /* Размытый фон из промо-фото внутри карточки + тёмная вуаль для 100% читаемости текста */
-        .nft-ambient-bg {
-            position: fixed;
-            inset: -24px;
-            background-size: cover;
-            background-position: center;
-            filter: blur(28px) saturate(1.35) brightness(0.55);
-            opacity: 0.52;
-            z-index: 0;
-            pointer-events: none;
-            transform: scale(1.12);
-        }
-        .nft-glass-shield {
-            position: fixed;
-            inset: 0;
-            background: linear-gradient(180deg, rgba(13, 15, 24, 0.42) 0%, rgba(13, 15, 24, 0.82) 48%, rgba(13, 15, 24, 0.92) 100%);
-            z-index: 0;
-            pointer-events: none;
-        }
+        /* Чёткий контрастный текст поверх полупрозрачного стекла */
         #modalBody {
             position: relative;
             z-index: 2;
         }
         #productModal .modal-close {
             z-index: 12;
-            background: rgba(15, 17, 26, 0.72);
-            backdrop-filter: blur(8px);
+            background: rgba(15, 17, 26, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
         }
-        #productModal h2,
+        #productModal h2 {
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+        }
         #productModal .modal-desc {
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+            color: #f2f5ff;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+            background: rgba(10, 12, 20, 0.36);
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
         #productModal .meta-tag,
         #productModal .variant-pill {
-            background: rgba(15, 17, 26, 0.65);
-            backdrop-filter: blur(6px);
+            background: rgba(12, 15, 24, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e8ecf8;
+            backdrop-filter: blur(8px);
+        }
+        #productModal .variant-pill.active {
+            background: rgba(124, 77, 255, 0.35);
+            border-color: var(--neon-blue);
+            color: #ffffff;
         }
 
         @keyframes nftGlassPopIn {
             0% {
                 opacity: 0;
-                transform: translateY(36px) scale(0.91);
+                transform: translateY(34px) scale(0.92);
             }
             100% {
                 opacity: 1;
@@ -880,8 +885,8 @@
             margin-bottom: 14px;
             border-radius: 16px;
             overflow: hidden;
-            background: rgba(12, 14, 22, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(10, 12, 20, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.14);
         }
         .gallery-stage .gallery { margin-bottom: 0; }
         .gallery-stage .gallery img { background: transparent; }
@@ -1401,11 +1406,7 @@ function getStatusBadgeClass(status) {
             contentBox.style.animation = '';
         }
 
-        const coverImg = (activeVar && activeVar.imgIdx !== null && imgs[activeVar.imgIdx]) ? imgs[activeVar.imgIdx] : imgs[0];
-
-        document.getElementById('modalBody').innerHTML =
-            '<div class="nft-ambient-bg" style="background-image:url(\'' + coverImg + '\');"></div>' +
-            '<div class="nft-glass-shield"></div>' +
+         document.getElementById('modalBody').innerHTML =
             '<div class="gallery-stage">' +
                 '<div class="gallery">' +
                     imgs.map(src => '<img src="' + src + '" onerror="this.src=\'' + FALLBACK_IMG + '\'">').join('') +
@@ -1414,10 +1415,10 @@ function getStatusBadgeClass(status) {
                     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>' +
                 '</button>' +
             '</div>' +
-            (imgs.length > 1 ? '<div style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:-8px; margin-bottom:10px;">← Листайте фото (' + imgs.length + ' шт.) →</div>' : '') +
+            (imgs.length > 1 ? '<div style="text-align:center; font-size:11px; color:rgba(255,255,255,0.78); margin-top:-8px; margin-bottom:10px;">← Листайте фото (' + imgs.length + ' шт.) →</div>' : '') +
             '<div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">' +
                 '<span class="badge-rarity ' + rarity.tagCls + '" style="position:static;">' + rarity.code + '</span>' +
-                '<span style="font-size:12px; color:var(--text-muted);">Артикул: ' + (p.sku || '—') + '</span>' +
+                '<span style="font-size:12px; color:rgba(255,255,255,0.78);">Артикул: ' + (p.sku || '—') + '</span>' +
             '</div>' +
             '<h2 style="font-size:18px; line-height:1.3; margin-bottom:8px;">' + p.title + '</h2>' +
             variantsHtml +
