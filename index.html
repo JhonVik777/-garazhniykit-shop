@@ -1300,39 +1300,58 @@ function getStatusBadgeClass(status) {
         return { code: 'COMMON', cardCls: 'rarity-common', tagCls: 'r-tag-common', glareCls: '' };
     }
 
-    function getPreorderCountdownHtml(descStr, statusStr) {
-        if (!statusStr || !statusStr.includes('Предзаказ') || !descStr) return '';
-        const match = descStr.match(/(?:закрыти[ея]\s*предзаказа|предзаказ\s*до|дедлайн|до)\s*[:\-]?\s*(\d{2})\.(\d{2})\.(\d{4})/i);
+    function getPreorderCountdownHtml(descStr, statusStr, expiresAtStr) {
+        const rawSource = (expiresAtStr || '') + ' ' + (descStr || '');
+        const match = rawSource.match(/(?:закрыти[ея]\s*предзаказа|предзаказ\s*до|выход\s*цены|анонс\s*цены|дедлайн|до)?\s*[:\-]?\s*(\d{2})\.(\d{2})\.(\d{4})/i);
         if (!match) return '';
+        const isPriceReveal = /(?:выход\s*цены|анонс\s*цены|price)/i.test(rawSource);
+        const labelTitle = isPriceReveal ? '📅 До официального выхода цены' : '⏳ До закрытия предзаказа';
         const target = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]), 23, 59, 59);
         const now = new Date();
         const diffMs = target - now;
         if (diffMs <= 0) {
-            return '<div class="preorder-timer-box" style="border-color:#ff5252; background:rgba(255,82,82,0.08);"><div class="preorder-timer-top" style="color:#ff8a80; margin-bottom:0;"><span>⏳ Приём предзаказов завершён (уточняйте слоты)</span></div></div>';
+            return '<div class="preorder-timer-box" style="border-color:#ff5252; background:rgba(255,82,82,0.08);"><div class="preorder-timer-top" style="color:#ff8a80; margin-bottom:0;"><span>' + (isPriceReveal ? '📅 Цена уже опубликована — уточняйте детали' : '⏳ Приём предзаказов завершён (уточняйте слоты)') + '</span></div></div>';
         }
         const days = Math.floor(diffMs / 86400000);
         const hours = Math.floor((diffMs % 86400000) / 3600000);
-        const pct = Math.max(8, Math.min(95, Math.round((days / 45) * 100)));
+        const mins = Math.floor((diffMs % 3600000) / 60000);
+        const pct = Math.max(8, Math.min(95, Math.round((days / 30) * 100)));
         return '<div class="preorder-timer-box">' +
             '<div class="preorder-timer-top">' +
-                '<span>⏳ До закрытия предзаказа</span>' +
-                '<span>' + days + ' дн. ' + hours + ' ч.</span>' +
+                '<span>' + labelTitle + '</span>' +
+                '<span style="color:#00e5ff; font-weight:800;">' + days + ' дн. ' + hours + ' ч. ' + mins + ' м.</span>' +
             '</div>' +
             '<div class="preorder-bar-track"><div class="preorder-bar-fill" style="width:' + pct + '%;"></div></div>' +
         '</div>';
     }
 
+    function normalizeSearchStr(s) {
+        return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/й/g, 'и').replace(/[^a-zа-я0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function fuzzyWordMatch(qWord, targetText) {
+        if (!qWord || qWord.length < 2) return false;
+        if (targetText.includes(qWord)) return true;
+        const words = targetText.split(' ');
+        for (const w of words) {
+            if (w.length < 3) continue;
+            if (w.startsWith(qWord.slice(0, 3)) && Math.abs(w.length - qWord.length) <= 2) return true;
+        }
+        return false;
+    }
+
     function renderProducts() {
-        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        const rawQuery = document.getElementById('searchInput').value.trim();
+        const normQuery = normalizeSearchStr(rawQuery);
+        const qWords = normQuery.split(' ').filter(w => w.length >= 2);
         const studio = activeFilters.studio;
         const universe = activeFilters.universe;
         const edition = activeFilters.edition;
         const collection = activeFilters.collection;
 
-        const filtered = allProducts.filter(p => {
+        const basePool = allProducts.filter(p => {
             const is18Plus = (p.collection || '').toLowerCase().includes('18+');
             const isHotToys = (p.studio || '').toLowerCase().includes('hot toys');
-
             if (currentStatus === '18+') {
                 if (!is18Plus) return false;
             } else if (currentStatus === 'Hot Toys') {
@@ -1345,43 +1364,75 @@ function getStatusBadgeClass(status) {
             if (universe !== 'all' && (p.universe || '').trim().toLowerCase() !== universe.toLowerCase()) return false;
             if (edition !== 'all' && (p.edition || '').trim().toLowerCase() !== edition.toLowerCase()) return false;
             if (collection !== 'all' && (p.collection || '').trim().toLowerCase() !== collection.toLowerCase()) return false;
-            if (query) {
-                const hay = (p.title + ' ' + p.sku + ' ' + p.studio + ' ' + p.universe).toLowerCase();
-                if (!hay.includes(query)) return false;
-            }
             return true;
         });
 
-        filtered.sort((a, b) => {
-            const idA = Number(a.id) || 0;
-            const idB = Number(b.id) || 0;
-            const priceA = Number(String(a.price || '0').replace(/[^\d.]/g, '')) || 0;
-            const priceB = Number(String(b.price || '0').replace(/[^\d.]/g, '')) || 0;
-            const viewsA = Number(a.views) || 0;
-            const viewsB = Number(b.views) || 0;
+        let filtered = basePool;
+        let recommended = [];
 
-            if (currentSort === 'price_asc') return priceA - priceB;
-            if (currentSort === 'price_desc') return priceB - priceA;
-            if (currentSort === 'oldest') return idA - idB;
-            if (currentSort === 'popular') return viewsB - viewsA || idB - idA;
-            return idB - idA;
-        });
+        if (normQuery) {
+            const scored = [];
+            basePool.forEach(p => {
+                const hayMain = normalizeSearchStr(`${p.title} ${p.sku} ${p.studio} ${p.universe}`);
+                const hayDesc = normalizeSearchStr(p.description || '');
+                let score = 0;
+                if (hayMain.includes(normQuery)) score += 100;
+                else if (hayDesc.includes(normQuery)) score += 50;
+                for (const qw of qWords) {
+                    if (fuzzyWordMatch(qw, hayMain)) score += 35;
+                    else if (fuzzyWordMatch(qw, hayDesc)) score += 15;
+                }
+                if (score > 0) scored.push({ p, score });
+            });
+            scored.sort((a, b) => b.score - a.score);
+            filtered = scored.map(x => x.p);
+
+            // Маркетинговая воронка: если найдено 0-2 товара — подбираем похожие по вселенной, студии или хиты
+            if (filtered.length <= 2) {
+                const foundIds = new Set(filtered.map(x => String(x.id)));
+                const refItem = filtered[0] || null;
+                recommended = basePool
+                    .filter(p => !foundIds.has(String(p.id)))
+                    .map(p => {
+                        let rScore = Number(p.views) || 0;
+                        if (refItem) {
+                            if (refItem.universe && p.universe === refItem.universe) rScore += 200;
+                            if (refItem.studio && p.studio === refItem.studio) rScore += 120;
+                            if (refItem.collection && p.collection === refItem.collection) rScore += 80;
+                        }
+                        return { p, rScore };
+                    })
+                    .sort((a, b) => b.rScore - a.rScore)
+                    .slice(0, 6)
+                    .map(x => x.p);
+            }
+        }
+        if (!normQuery) {
+            filtered.sort((a, b) => {
+                const idA = Number(a.id) || 0;
+                const idB = Number(b.id) || 0;
+                const priceA = Number(String(a.price || '0').replace(/[^\d.]/g, '')) || 0;
+                const priceB = Number(String(b.price || '0').replace(/[^\d.]/g, '')) || 0;
+                const viewsA = Number(a.views) || 0;
+                const viewsB = Number(b.views) || 0;
+
+                if (currentSort === 'price_asc') return priceA - priceB;
+                if (currentSort === 'price_desc') return priceB - priceA;
+                if (currentSort === 'oldest') return idA - idB;
+                if (currentSort === 'popular') return viewsB - viewsA || idB - idA;
+                return idB - idA;
+            });
+        }
 
         document.getElementById('itemsCount').innerText = 'Найдено: ' + filtered.length;
         const grid = document.getElementById('catalogGrid');
 
-        if (!filtered.length) {
-            grid.innerHTML = '<div class="loader" style="grid-column: span 2;">По выбранным фильтрам ничего не найдено 🤷‍♂️</div>';
-            return;
-        }
-
         const totalViews = allProducts.reduce((sum, item) => sum + (Number(item.views) || 0), 0);
         const avgViews = allProducts.length ? (totalViews / allProducts.length) : 0;
-
         const now = new Date();
         const todayStr = String(now.getDate()).padStart(2, '0') + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + now.getFullYear();
 
-        grid.innerHTML = filtered.map(p => {
+        const buildCardHtml = (p) => {
             const itemViews = Number(p.views) || 0;
             const isHot = itemViews >= 5 && itemViews >= avgViews * 1.5;
             const itemDate = (p.date || '').trim();
@@ -1418,7 +1469,25 @@ function getStatusBadgeClass(status) {
                     '</div>' +
                 '</div>' +
             '</div>';
-        }).join('');
+        };
+
+        let htmlOut = '';
+        if (!filtered.length && !recommended.length) {
+            grid.innerHTML = '<div class="loader" style="grid-column: span 2;">По выбранным фильтрам ничего не найдено 🤷‍♂️</div>';
+            return;
+        }
+        if (filtered.length) {
+            htmlOut += filtered.map(buildCardHtml).join('');
+        } else {
+            htmlOut += '<div style="grid-column: span 2; text-align:center; padding:14px 10px 6px; color:var(--text-muted); font-size:13px;">Точного совпадения по запросу «<b>' + rawQuery.replace(/</g, '&lt;') + '</b>» не нашлось, но посмотрите похожие лоты 👇</div>';
+        }
+        if (recommended.length) {
+            if (filtered.length) {
+                htmlOut += '<div style="grid-column: span 2; margin-top:8px; padding:8px 4px 2px; font-size:13px; font-weight:800; color:var(--neon-blue); border-top:1px solid var(--border);">✨ Похожие товары из этой вселенной и подборки:</div>';
+            }
+            htmlOut += recommended.map(buildCardHtml).join('');
+        }
+        grid.innerHTML = htmlOut;
     }
 
     function openProduct(id, selectedVarIdx = 0) {
@@ -1438,7 +1507,7 @@ function getStatusBadgeClass(status) {
         const currentPrice = activeVar ? activeVar.price : p.price;
         const currentDeposit = activeVar ? activeVar.deposit : p.deposit;
         const rarity = getRarityInfo(currentPrice);
-        const timerHtml = getPreorderCountdownHtml(p.description, p.status);
+        const timerHtml = getPreorderCountdownHtml(p.description, p.status, p.expires_at);
         const cartKey = activeVar ? (p.id + '_' + selectedVarIdx) : String(p.id);
         const inCart = cart[cartKey] ? cart[cartKey].qty : 0;
 
